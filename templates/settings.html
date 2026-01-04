@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Настройки приложения</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        
+        <!-- Основные настройки -->
+        <div class="card mb-4">
+            <div class="card-header">Основные параметры</div>
+            <div class="card-body">
+                <!-- Название организации -->
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        {{ form.company_name.label(class="form-label mb-0") }}
+                    </div>
+                    <div class="col-md-8">
+                        {{ form.company_name(class="form-control") }}
+                        <small class="text-muted">Используется в заголовках отчетов</small>
+                    </div>
+                </div>
+                
+                <!-- Знаков после запятой -->
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        {{ form.decimal_places.label(class="form-label mb-0") }}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            {{ form.decimal_places(class="form-control") }}
+                            <span class="input-group-text">знака</span>
+                        </div>
+                        <small class="text-muted">Количество знаков после запятой в весе</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Кнопка сохранения -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>Сохранить настройки
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary ms-2">
+                            <i class="bi bi-x-circle me-2"></i>Отмена
+                        </a>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('terminal_settings') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-terminal me-2"></i>Настройки терминала
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

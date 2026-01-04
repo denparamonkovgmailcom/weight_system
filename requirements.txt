@@ -1,0 +1,11 @@
+flask
+flask-sqlalchemy
+flask-login
+flask-wtf
+wtforms
+werkzeug
+pyserial
+pdfkit
+jinja2
+pyperclip
+opencv-python

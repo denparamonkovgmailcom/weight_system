@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Настройки весового терминала</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <!-- Общие настройки -->
+            <div class="card mb-4">
+                <div class="card-header">Основные параметры</div>
+                <div class="card-body">
+                    <!-- Включение терминала -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.enabled.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.enabled(class="form-check-input ms-0", style="width: 20px; height: 20px;") }}
+                        </div>
+                    </div>
+                    
+                    <!-- COM-порт -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.com_port.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.com_port(class="form-select") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Модель терминала -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.terminal_model.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.terminal_model(class="form-select") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Настройки связи -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.baud_rate.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.baud_rate(class="form-select") }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.parity.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.parity(class="form-select") }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.network_address.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.network_address(class="form-control") }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Калибровка -->
+            <div class="card mb-4">
+                <div class="card-header">Калибровка веса</div>
+                <div class="card-body">
+                    <!-- Множитель веса -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.weight_multiplier.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                {{ form.weight_multiplier(class="form-control") }}
+                                <span class="input-group-text">×</span>
+                            </div>
+                            <small class="text-muted">Например: 0.01 для преобразования из сотых</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Условный ноль -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.zero_offset.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                {{ form.zero_offset(class="form-control") }}
+                                <span class="input-group-text">т</span>
+                            </div>
+                            <small class="text-muted">В тоннах (например: 0.5)</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Использовать сырое значение -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.use_raw_value.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.use_raw_value(class="form-check-input ms-0", style="width: 20px; height: 20px;") }}
+                            <small class="text-muted d-block">Чтение сырых данных напрямую с порта</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Сетевые настройки -->
+            <div class="card mb-4">
+                <div class="card-header">Сетевые подключения</div>
+                <div class="card-body">
+                    <!-- Сокет подключение -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.use_socket.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.use_socket(class="form-check-input ms-0", style="width: 20px; height: 20px;") }}
+                        </div>
+                    </div>
+                    
+                    <!-- IP сокета -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.socket_ip.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.socket_ip(class="form-control", placeholder="192.168.1.1") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Порт сокета -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.socket_port.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.socket_port(class="form-control", placeholder="5000") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Modbus подключение -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.use_modbus.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.use_modbus(class="form-check-input ms-0", style="width: 20px; height: 20px;") }}
+                        </div>
+                    </div>
+                    
+                    <!-- IP Modbus -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.modbus_ip.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.modbus_ip(class="form-control", placeholder="192.168.1.1") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Порт Modbus -->
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-4">
+                            {{ form.modbus_port.label(class="form-label mb-0") }}
+                        </div>
+                        <div class="col-md-8">
+                            {{ form.modbus_port(class="form-control", placeholder="502") }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Кнопки действий -->
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>Сохранить настройки
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-2"></i>Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Правая колонка с текущим весом -->
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-speedometer2 me-2"></i>Текущий вес
+            </div>
+            <div class="card-body text-center">
+                <h1 id="current-weight" class="display-4 mb-4">---</h1>
+                <button id="refresh-weight" class="btn btn-primary w-100 mb-3">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Обновить вес
+                </button>
+                
+                <!-- Автообновление -->
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="auto-refresh-weight" style="width: 50px; height: 25px;">
+                    <label class="form-check-label" for="auto-refresh-weight">
+                        Автообновление (3 сек)
+                    </label>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                <small>Последнее обновление: <span id="last-update">-</span></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Восстанавливаем состояние чекбокса из LocalStorage
+    let autoRefresh = localStorage.getItem('autoRefreshWeight');
+    if (autoRefresh === null) {
+        autoRefresh = 'true'; // по умолчанию включено
+    }
+    $('#auto-refresh-weight').prop('checked', autoRefresh === 'true');
+
+    // Функция для обновления веса
+    function updateWeight() {
+        $.getJSON("{{ url_for('get_current_weight') }}", function(data) {
+            if(data.weight !== null) {
+                $('#current-weight').text(data.weight.toFixed(2) + ' кг');
+                $('#last-update').text(new Date().toLocaleTimeString());
+            } else {
+                $('#current-weight').text('---');
+                $('#last-update').text(new Date().toLocaleTimeString() + ' (нет данных)');
+            }
+        }).fail(function() {
+            $('#current-weight').text('---');
+            $('#last-update').text(new Date().toLocaleTimeString() + ' (ошибка)');
+        });
+    }
+    
+    // Обновляем вес при загрузке страницы
+    updateWeight();
+    
+    // Обновляем вес по кнопке
+    $('#refresh-weight').click(updateWeight);
+    
+    // Автообновление веса
+    let autoRefreshInterval = null;
+    function startAutoRefresh() {
+        if (!autoRefreshInterval) {
+            autoRefreshInterval = setInterval(updateWeight, 3000);
+        }
+    }
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = null;
+        }
+    }
+    $('#auto-refresh-weight').change(function() {
+        localStorage.setItem('autoRefreshWeight', $(this).is(':checked'));
+        if ($(this).is(':checked')) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    });
+    
+    // Запускаем автообновление, если чекбокс включён
+    if ($('#auto-refresh-weight').is(':checked')) {
+        startAutoRefresh();
+    }
+    
+    // Динамическое отключение полей в зависимости от чекбоксов
+    function toggleSocketFields() {
+        const isEnabled = $('#use_socket').is(':checked');
+        $('#socket_ip, #socket_port').prop('disabled', !isEnabled);
+    }
+    
+    function toggleModbusFields() {
+        const isEnabled = $('#use_modbus').is(':checked');
+        $('#modbus_ip, #modbus_port').prop('disabled', !isEnabled);
+    }
+    
+    // Инициализация состояний
+    toggleSocketFields();
+    toggleModbusFields();
+    
+    // Обработчики изменений
+    $('#use_socket').change(toggleSocketFields);
+    $('#use_modbus').change(toggleModbusFields);
+});
+</script>
+{% endblock %}

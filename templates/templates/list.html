@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Шаблоны отчетов - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-file-earmark-text"></i> Управление шаблонами отчетов
+        </h2>
+        <div>
+            <a href="{{ url_for('edit_template', id=0) }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать шаблон
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-arrow-left"></i> На главную
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <span>Доступные шаблоны ({{ templates|length }})</span>
+            <input type="text" id="templateSearch" class="form-control w-25" placeholder="Поиск...">
+        </div>
+        
+        <div class="card-body">
+            <div class="list-group">
+                {% for template in templates %}
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">
+                                {{ template.name }}
+                                {% if template.default %}
+                                <span class="badge bg-success ms-2">По умолчанию</span>
+                                {% endif %}
+                            </h5>
+                            <small class="text-muted">
+                                Создан: {{ template.created_at.strftime('%d.%m.%Y') }}
+                                {% if not template.default %}
+                                | <a href="{{ url_for('edit_template', id=template.id) }}" 
+                                   class="text-decoration-none">Сделать по умолчанию</a>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="btn-group">
+                            <a href="{{ url_for('edit_template', id=template.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Редактировать
+                            </a>
+                            <a href="{{ url_for('generate_report', template_id=template.id) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-eye"></i> Предпросмотр
+                            </a>
+                            <button class="btn btn-sm btn-outline-danger" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal{{ template.id }}">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Модальное окно удаления -->
+                <div class="modal fade" id="deleteModal{{ template.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Подтверждение удаления</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                Вы уверены, что хотите удалить шаблон "{{ template.name }}"?
+                                {% if template.default %}
+                                <div class="alert alert-warning mt-2">
+                                    <i class="bi bi-exclamation-triangle"></i> Это шаблон по умолчанию!
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                <form action="{{ url_for('delete_template', id=template.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger">Удалить</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Поиск по шаблонам
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('templateSearch');
+    const templateItems = document.querySelectorAll('.list-group-item');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        templateItems.forEach(item => {
+            const templateName = item.querySelector('h5').textContent.toLowerCase();
+            item.style.display = templateName.includes(searchTerm) ? 'block' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - NAIS весовая автоматизация{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Регистрация взвешиваний</h2>
+
+    <!-- Блок с текущим весом и кнопкой ручного ввода -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-custom-green text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-speedometer"></i> Текущий вес</h5>
+                    <button id="refreshWeight" class="btn btn-sm btn-light" title="Обновить">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control form-control-lg text-center fw-bold" 
+                                       id="currentWeightDisplay" 
+                                       value="---" 
+                                       readonly
+                                       style="font-size: 1.2rem; background-color: #f8f9fa;">
+                                <span class="input-group-text">кг</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <button type="button" 
+                                    class="btn btn-custom-green w-100" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#manualWeightModal">
+                                <i class="bi bi-pencil-square"></i> Ввести
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-muted small">
+                        <span id="weightStatus">Статус: ожидание данных...</span>
+                        <span id="lastUpdate" class="float-end"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-7">
+            <!-- Форма добавления записи -->
+            <div class="card mb-4">
+                <div class="card-header">Новая запись</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_weight_record') }}" id="weightForm">
+                        <!-- Скрытое поле для веса -->
+                        <input type="hidden" name="weight" id="weightHiddenInput">
+                        
+                        <!-- Поле веса для отображения -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Вес (кг)</label>
+                                <div class="input-group">
+                                    <input type="text" 
+                                           class="form-control form-control-lg text-center fw-bold" 
+                                           id="weightDisplay"
+                                           value="---"
+                                           readonly
+                                           style="font-size: 1.2rem; background-color: #f8f9fa;">
+                                    <span class="input-group-text">кг</span>
+                                </div>
+                                <div class="mt-1">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="useCurrentWeight()">
+                                        <i class="bi bi-arrow-repeat"></i> Использовать текущий вес
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#manualWeightModal">
+                                        <i class="bi bi-pencil"></i> Ввести вручную
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Тип записи</label>
+                                <select name="record_type" class="form-select" required>
+                                    <option value="brutto">Брутто</option>
+                                    <option value="tara">Тара</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Номер ТС</label>
+                                <input type="text" name="vehicle_number" class="form-control" required 
+                                       list="vehicle_numberList" autocomplete="off">
+                                <datalist id="vehicle_numberList"></datalist>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Водитель</label>
+                                <input type="text" name="driver_name" class="form-control" required
+                                       list="driver_nameList" autocomplete="off">
+                                <datalist id="driver_nameList"></datalist>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Прицеп</label>
+                                <input type="text" name="trailer_number" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Наименование груза</label>
+                                <div class="input-group">
+                                    <input type="text" name="cargo_name" class="form-control reference-search" required
+                                           list="cargo_nameList" autocomplete="off">
+                                    <datalist id="cargo_nameList"></datalist>
+                                    <button class="btn btn-outline-secondary reference-btn" type="button" 
+                                            onclick="showReferenceModal('cargo_name')">
+                                        <i class="bi bi-book"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Склад</label>
+                                <div class="input-group">
+                                    <input type="text" name="warehouse" class="form-control reference-search"
+                                           list="warehouseList" autocomplete="off">
+                                    <datalist id="warehouseList"></datalist>
+                                    <button class="btn btn-outline-secondary reference-btn" type="button" 
+                                            onclick="showReferenceModal('warehouse')">
+                                        <i class="bi bi-book"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-custom-green" onclick="prepareForm()">
+                            <i class="bi bi-save"></i> Сохранить взвешивание
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+            <!-- Видеопанель -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Видеопанель</span>
+                    <small class="text-muted">До 6 камер</small>
+                </div>
+                <div class="card-body">
+                    {% if cameras %}
+                    <div class="row">
+                        {% for cam in cameras if cam.active %}
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-1 position-relative bg-dark text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-1 text-white-50 small">
+                                    <span>{{ cam.name or ('Камера ' ~ (loop.index)) }}</span>
+                                    <span>
+                                        <span class="badge bg-secondary me-1">
+                                            {{ (cam.display_mode or 'rtsp')|upper }}
+                                        </span>
+                                        <span class="status-indicator text-success">✅</span>
+                                    </span>
+                                </div>
+                                <div class="bg-black" style="height: 140px; display: flex; align-items: center; justify-content: center;">
+                                    <span class="text-muted small"></span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if cameras | selectattr('active') | list | length == 0 %}
+                        <div class="col-12 text-muted small">
+                            Нет активных камер. Настройте их в разделе «Настройки оборудования» → «Видео (камеры)».
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted small">
+                        Камеры не настроены. Перейдите в раздел «Настройки оборудования» → «Видео (камеры)».
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки отчета -->
+    <div class="card mb-4">
+        <div class="card-header">Настройки отчёта</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Шаблон отчёта:</label>
+                    <select id="templateSelect" class="form-select">
+                        {% for template in templates %}
+                        <option value="{{ template.id }}" {% if template.default %}selected{% endif %}>{{ template.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button onclick="generateReport()" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> Сформировать отчёт
+                    </button>
+                    <a href="{{ url_for('list_templates') }}" class="btn btn-link ms-2">
+                        Управление шаблонами
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица последних записей -->
+    <div class="card">
+        <div class="card-header">Последние записи</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Тип</th>
+                            <th>ТС</th>
+                            <th>Груз</th>
+                            <th>Вес (кг)</th>
+                            <th>Склад</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.operation_time.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td>{{ 'Брутто' if record.record_type == 'brutto' else 'Тара' }}</td>
+                            <td>{{ record.vehicle_number }}</td>
+                            <td>{{ record.cargo_name }}</td>
+                            <td>{{ "%.1f"|format(record.weight) }}</td>
+                            <td>{{ record.warehouse or '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_record', id=record.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('record_photos', id=record.id) }}" class="btn btn-sm btn-outline-primary" title="Прикрепленные фото">
+                                    <i class="bi bi-camera"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_record', id=record.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для справочников -->
+<div class="modal fade" id="referenceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактирование справочника</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="referenceModalContent">
+                <!-- Содержимое загружается динамически -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Глобальная переменная для хранения текущего веса
+    let currentWeight = null;
+    
+    // Функция обновления веса с сервера
+    function updateCurrentWeight() {
+        $.get('/get_current_weight', function(data) {
+            if (data.weight !== null && data.weight !== undefined) {
+                currentWeight = data.weight;
+                $('#currentWeightDisplay').val(data.weight.toFixed(2));
+                $('#weightStatus').html('<i class="bi bi-check-circle-fill text-success"></i> Вес получен');
+                $('#lastUpdate').text('Обновлено: ' + new Date().toLocaleTimeString());
+            } else if (data.error) {
+                $('#weightStatus').html('<i class="bi bi-exclamation-triangle-fill text-danger"></i> Ошибка: ' + data.error);
+                $('#lastUpdate').text('');
+            } else {
+                $('#currentWeightDisplay').val('---');
+                $('#weightStatus').html('<i class="bi bi-info-circle-fill text-warning"></i> Терминал не настроен');
+                $('#lastUpdate').text('');
+            }
+        }).fail(function() {
+            $('#weightStatus').html('<i class="bi bi-exclamation-triangle-fill text-danger"></i> Ошибка соединения');
+            $('#lastUpdate').text('');
+        });
+    }
+    
+    // Использовать текущий вес в форме
+    function useCurrentWeight() {
+        if (currentWeight) {
+            $('#weightDisplay').val(currentWeight.toFixed(2));
+            $('#weightHiddenInput').val(currentWeight);
+            alert('Вес установлен: ' + currentWeight.toFixed(2) + ' кг');
+        } else {
+            alert('Сначала получите вес с терминала или введите вручную');
+        }
+    }
+    
+    // Подготовка формы перед отправкой
+    function prepareForm() {
+        const weightValue = $('#weightHiddenInput').val();
+        if (!weightValue || weightValue === '---') {
+            alert('Пожалуйста, установите вес перед сохранением!');
+            return false;
+        }
+        return true;
+    }
+    
+    // Конвертация тонн в килограммы в модальном окне
+    $('#weightInTons').on('input', function() {
+        const tons = parseFloat($(this).val()) || 0;
+        const kg = tons * 1000;
+        $('#convertedWeight').val(kg.toFixed(2));
+    });
+    
+    // Применение ручного веса
+    $('#applyManualWeight').click(function() {
+        const kg = $('#convertedWeight').val();
+        if (kg && parseFloat(kg) > 0) {
+            const weightValue = parseFloat(kg);
+            currentWeight = weightValue;
+            
+            // Обновляем оба дисплея
+            $('#currentWeightDisplay').val(weightValue.toFixed(2));
+            $('#weightDisplay').val(weightValue.toFixed(2));
+            $('#weightHiddenInput').val(weightValue);
+            
+            $('#weightStatus').html('<i class="bi bi-pencil-fill text-primary"></i> Вес введен вручную');
+            $('#lastUpdate').text('Вручную: ' + new Date().toLocaleTimeString());
+            $('#manualWeightModal').modal('hide');
+            
+            // Очистка формы модального окна
+            $('#weightInTons').val('');
+            $('#convertedWeight').val('');
+            
+            alert('Вес установлен: ' + weightValue.toFixed(2) + ' кг');
+        } else {
+            alert('Введите корректное значение веса');
+        }
+    });
+    
+    // Инициализация при загрузке
+    $(document).ready(function() {
+        // Автоматическое обновление веса каждые 3 секунды
+        setInterval(updateCurrentWeight, 3000);
+        
+        // Ручное обновление по кнопке
+        $('#refreshWeight').click(function() {
+            updateCurrentWeight();
+        });
+        
+        // Первоначальное обновление
+        updateCurrentWeight();
+        
+        // Инициализация поиска по справочникам
+        const referenceFields = {
+            'cargo_name': 'cargo_name',
+            'warehouse': 'warehouse',
+            'driver_name': 'driver_name',
+            'vehicle_number': 'vehicle_number'
+        };
+        
+        for (const [field, category] of Object.entries(referenceFields)) {
+            setupReferenceSearch(field, category);
+        }
+    });
+    
+    function setupReferenceSearch(inputId, categoryName) {
+        const input = document.querySelector(`input[name="${inputId}"]`);
+        if (!input) return;
+        
+        const datalist = document.getElementById(`${inputId}List`);
+        if (!datalist) {
+            const newDatalist = document.createElement('datalist');
+            newDatalist.id = `${inputId}List`;
+            input.after(newDatalist);
+            input.setAttribute('list', newDatalist.id);
+        }
+        
+        input.addEventListener('input', function() {
+            if (this.value.length > 1) {
+                fetch(`/api/reference/${categoryName}/search?q=${encodeURIComponent(this.value)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        datalist.innerHTML = '';
+                        data.forEach(item => {
+                            const option = document.createElement('option');
+                            option.value = item;
+                            datalist.appendChild(option);
+                        });
+                    });
+            }
+        });
+    }
+    
+    function showReferenceModal(categoryName) {
+        fetch(`/manage_reference/${categoryName}`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('referenceModalContent').innerHTML = html;
+                new bootstrap.Modal(document.getElementById('referenceModal')).show();
+            });
+    }
+    
+    function generateReport() {
+        const params = new URLSearchParams();
+        params.append('template_id', document.getElementById('templateSelect').value);
+        window.open(`/generate_report?${params.toString()}`, '_blank');
+    }
+    </script>
+    <!-- ... остальная часть HTML ... -->
+
+    <!-- Модальное окно для ручного ввода веса -->
+    <div class="modal fade" id="manualWeightModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-custom-green text-white">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Ручной ввод веса</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="manualWeightForm">
+                        <div class="mb-3">
+                            <label for="weightInTons" class="form-label">Вес в тоннах:</label>
+                            <div class="input-group">
+                                <input type="number" 
+                                       step="0.001" 
+                                       class="form-control" 
+                                       id="weightInTons" 
+                                       placeholder="0.000"
+                                       required>
+                                <span class="input-group-text">т</span>
+                            </div>
+                            <div class="form-text">Введите вес в тоннах (например: 12.345)</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="convertedWeight" class="form-label">Вес в килограммах:</label>
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control fw-bold" 
+                                       id="convertedWeight" 
+                                       readonly
+                                       style="background-color: #f8f9fa; color: #33460d;">
+                                <span class="input-group-text">кг</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-custom-green" id="applyManualWeight">
+                        <i class="bi bi-check-circle"></i> Применить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для справочников -->
+<div class="modal fade" id="referenceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактирование справочника</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="referenceModalContent">
+                <!-- Содержимое загружается динамически -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

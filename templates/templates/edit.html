@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование шаблона - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-file-earmark-text"></i>
+            {% if template %}Редактирование{% else %}Создание{% endif %} шаблона
+        </h2>
+        <a href="{{ url_for('list_templates') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="row mb-4">
+                    <!-- Основные поля -->
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control") }}
+                            {% for error in form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3 form-check form-switch">
+                            {{ form.default(class="form-check-input") }}
+                            {{ form.default.label(class="form-check-label") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Предпросмотр -->
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <i class="bi bi-eye"></i> Быстрый предпросмотр
+                            </div>
+                            <div class="card-body">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100" 
+                                        onclick="previewTemplate()">
+                                    Обновить предпросмотр
+                                </button>
+                                <hr>
+                                <div id="templatePreview" class="bg-light p-2 small">
+                                    <!-- Предпросмотр будет здесь -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Редактор HTML -->
+                <div class="mb-3">
+                    {{ form.template_html.label(class="form-label") }}
+                    {{ form.template_html(class="form-control", rows=15) }}
+                    {% for error in form.template_html.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Кнопки действий -->
+                <div class="d-flex justify-content-between mt-4">
+                    <div>
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+                        </button>
+                    </div>
+                    
+                    {% if template %}
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash"></i> Удалить
+                    </button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления -->
+{% if template %}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Вы уверены, что хотите удалить шаблон "{{ template.name }}"?
+                {% if template.default %}
+                <div class="alert alert-warning mt-2">
+                    <i class="bi bi-exclamation-triangle"></i> Это шаблон по умолчанию!
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form action="{{ url_for('delete_template', id=template.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Подключение CKEditor -->
+<script src="https://cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
+<script>
+// Инициализация редактора
+CKEDITOR.replace('template_html', {
+    toolbar: [
+        { name: 'document', items: ['Source'] },
+        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
+        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Blockquote'] },
+        { name: 'links', items: ['Link', 'Unlink'] },
+        { name: 'insert', items: ['Table', 'HorizontalRule'] },
+        { name: 'styles', items: ['Styles', 'Format'] },
+        { name: 'tools', items: ['Maximize'] }
+    ],
+    height: 400
+});
+
+// Функция предпросмотра
+function previewTemplate() {
+    const htmlContent = CKEDITOR.instances.template_html.getData();
+    document.getElementById('templatePreview').innerHTML = htmlContent;
+}
+
+// Автоматический предпросмотр при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    previewTemplate();
+});
+</script>
+{% endblock %}

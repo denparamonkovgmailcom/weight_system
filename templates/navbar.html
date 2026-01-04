@@ -1,0 +1,197 @@
+<nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">"NAIS" весовая автоматизация</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                {% if current_user.is_authenticated %}
+                    <!-- Основные разделы могут остаться здесь, если нужны -->
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    <!-- Информация о пользователе -->
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="bi bi-person-circle me-1"></i>user: {{ current_user.username }}
+                        </span>
+                    </li>
+                    
+                    <!-- Настройки с вложенным меню -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                            <i class="bi bi-gear me-1"></i>Настройки
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <!-- Настройки приложения -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('settings') }}">
+                                    <i class="bi bi-sliders me-2"></i>Настройки приложения
+                                </a>
+                            </li>
+                            
+                            <!-- Справочники с вложенным меню -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#" role="button">
+                                    <i class="bi bi-book me-2"></i>Справочники
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('manage_reference', category_name='cargo_name') }}">
+                                            <i class="bi bi-box me-2"></i>Грузы
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('manage_reference', category_name='warehouse') }}">
+                                            <i class="bi bi-house-door me-2"></i>Склады
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('manage_reference', category_name='driver_name') }}">
+                                            <i class="bi bi-person-badge me-2"></i>Водители
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            
+                            <!-- Настройки оборудования с вложенным меню -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#" role="button">
+                                    <i class="bi bi-tools me-2"></i>Оборудование
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('terminal_settings') }}">
+                                            <i class="bi bi-terminal me-2"></i>Весовой терминал
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('kpo_settings') }}">
+                                            <i class="bi bi-cpu me-2"></i>KPO контроллер
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url_for('video_settings') }}">
+                                            <i class="bi bi-camera-video me-2"></i>Видео (камеры)
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            
+                            <!-- Разделитель -->
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- Управление шаблонами отчетов -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('list_templates') }}">
+                                    <i class="bi bi-file-earmark-text me-2"></i>Шаблоны отчетов
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    
+                    <!-- Выход -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}">
+                            <i class="bi bi-box-arrow-right me-1"></i>Выйти
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login') }}">Войти</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('register') }}">Регистрация</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Добавляем стили и скрипты для работы вложенного меню -->
+<style>
+/* Стили для вложенных выпадающих меню */
+.dropdown-submenu {
+    position: relative;
+}
+
+.dropdown-submenu .dropdown-menu {
+    top: 0;
+    left: 100%;
+    margin-top: -6px;
+    margin-left: -1px;
+    display: none;
+}
+
+.dropdown-submenu:hover > .dropdown-menu {
+    display: block;
+}
+
+/* Для настольных устройств показываем по наведению */
+@media (min-width: 992px) {
+    .dropdown-submenu:hover > .dropdown-menu {
+        display: block;
+    }
+    
+    .dropdown-submenu > a:after {
+        display: block;
+        content: " ";
+        float: right;
+        width: 0;
+        height: 0;
+        border-color: transparent;
+        border-style: solid;
+        border-width: 5px 0 5px 5px;
+        border-left-color: #cccccc;
+        margin-top: 5px;
+        margin-right: -5px;
+    }
+}
+
+/* Улучшение внешнего вида выпадающего меню */
+.dropdown-menu {
+    min-width: 220px;
+}
+
+.dropdown-submenu .dropdown-menu {
+    min-width: 200px;
+}
+</style>
+
+<script>
+// Инициализация вложенных выпадающих меню для Bootstrap 5
+document.addEventListener('DOMContentLoaded', function() {
+    // Находим все элементы с вложенными меню
+    var dropdownSubmenus = document.querySelectorAll('.dropdown-submenu > a');
+    
+    dropdownSubmenus.forEach(function(element) {
+        element.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            var submenu = this.nextElementSibling;
+            if (submenu.style.display === 'block') {
+                submenu.style.display = 'none';
+            } else {
+                // Закрываем все остальные подменю
+                document.querySelectorAll('.dropdown-submenu > .dropdown-menu').forEach(function(menu) {
+                    menu.style.display = 'none';
+                });
+                submenu.style.display = 'block';
+            }
+        });
+    });
+    
+    // Закрытие меню при клике вне его
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown-submenu')) {
+            document.querySelectorAll('.dropdown-submenu > .dropdown-menu').forEach(function(menu) {
+                menu.style.display = 'none';
+            });
+        }
+    });
+});
+</script>

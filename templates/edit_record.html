@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование записи{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Редактирование записи</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Тип записи</label>
+                                <select name="record_type" class="form-select" required>
+                                    <option value="brutto" {% if record.record_type == 'brutto' %}selected{% endif %}>Брутто</option>
+                                    <option value="tara" {% if record.record_type == 'tara' %}selected{% endif %}>Тара</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Номер ТС</label>
+                                <input type="text" name="vehicle_number" class="form-control" value="{{ record.vehicle_number }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Водитель</label>
+                                <input type="text" name="driver_name" class="form-control" value="{{ record.driver_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Вес (кг)</label>
+                                <input type="number" step="0.1" name="weight" class="form-control" value="{{ record.weight }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Наименование груза</label>
+                                <input type="text" name="cargo_name" class="form-control" value="{{ record.cargo_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Склад</label>
+                                <input type="text" name="warehouse" class="form-control" value="{{ record.warehouse or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Прицеп</label>
+                                <input type="text" name="trailer_number" class="form-control" value="{{ record.trailer_number or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Дата создания</label>
+                                <input type="text" class="form-control" value="{{ record.operation_time.strftime('%d.%m.%Y %H:%M') }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

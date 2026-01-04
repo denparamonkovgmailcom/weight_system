@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Фотографии взвешивания - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Фотографии взвешивания</h2>
+
+    <p>
+        <strong>Дата:</strong> {{ record.operation_time.strftime('%d.%m.%Y %H:%M') }}<br>
+        <strong>Тип:</strong> {{ 'Брутто' if record.record_type == 'brutto' else 'Тара' }}<br>
+        <strong>ТС:</strong> {{ record.vehicle_number }}<br>
+        <strong>Груз:</strong> {{ record.cargo_name }}
+    </p>
+
+    {% if photos %}
+    <div class="row">
+        {% for photo in photos %}
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    {{ photo.camera_name or 'Камера' }}<br>
+                    <small class="text-muted">{{ photo.timestamp.strftime('%d.%m.%Y %H:%M:%S') }}</small>
+                </div>
+                <img src="{{ url_for('static', filename=photo.file_path.split('static/')[1]) if 'static/' in photo.file_path else '/' + photo.file_path }}"
+                     class="card-img-top"
+                     alt="Снимок камеры">
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        Для этого взвешивания нет прикрепленных фотографий.
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="btn btn-secondary mt-3">Назад</a>
+</div>
+{% endblock %}
+
+

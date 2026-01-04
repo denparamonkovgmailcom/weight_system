@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки видео - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Настройки IP-камер</h2>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        Настройте до 6 камер. Для каждой камеры укажите RTSP URL или HTTP-параметры для интеграции.
+    </div>
+
+    <form method="POST" action="{{ url_for('video_settings') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 60px;">#</th>
+                        <th class="text-center" style="width: 60px;">ВКЛ</th>
+                        <th style="width: 300px;">RTSP URL</th>
+                        <th style="width: 120px;">HTTP IP</th>
+                        <th style="width: 90px;">HTTP порт</th>
+                        <th style="width: 120px;">HTTP логин</th>
+                        <th style="width: 120px;">HTTP пароль</th>
+                        <th style="width: 100px;">Режим</th>
+                        <th class="text-center" style="width: 100px;">Задержка (мс)</th>
+                        <th style="width: 220px;">Приоритет события</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cam in cameras %}
+                    <tr>
+                        <td class="text-center fw-bold">Камера {{ cam.index + 1 }}</td>
+                        <td class="text-center">
+                            <div class="form-check d-flex justify-content-center">
+                                <input type="checkbox"
+                                       name="cam_{{ cam.index }}_active"
+                                       class="form-check-input"
+                                       style="width: 20px; height: 20px;"
+                                       {% if cam.active %}checked{% endif %}>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text"
+                                   name="cam_{{ cam.index }}_rtsp_url"
+                                   class="form-control"
+                                   value="{{ cam.rtsp_url }}"
+                                   placeholder="rtsp://user:pass@192.168.1.100:554/stream1">
+                        </td>
+                        <td>
+                            <input type="text"
+                                   name="cam_{{ cam.index }}_http_ip"
+                                   class="form-control"
+                                   value="{{ cam.http_ip }}"
+                                   placeholder="192.168.1.100">
+                        </td>
+                        <td>
+                            <input type="number"
+                                   name="cam_{{ cam.index }}_http_port"
+                                   class="form-control"
+                                   value="{{ cam.http_port }}"
+                                   placeholder="80">
+                        </td>
+                        <td>
+                            <input type="text"
+                                   name="cam_{{ cam.index }}_http_username"
+                                   class="form-control"
+                                   value="{{ cam.http_username }}"
+                                   placeholder="admin">
+                        </td>
+                        <td>
+                            <input type="password"
+                                   name="cam_{{ cam.index }}_http_password"
+                                   class="form-control"
+                                   value="{{ cam.http_password }}">
+                        </td>
+                        <td>
+                            <select name="cam_{{ cam.index }}_display_mode" class="form-select">
+                                <option value="rtsp" {% if cam.display_mode == 'rtsp' %}selected{% endif %}>
+                                    RTSP
+                                </option>
+                                <option value="http" {% if cam.display_mode == 'http' %}selected{% endif %}>
+                                    HTTP
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number"
+                                   name="cam_{{ cam.index }}_delay_ms"
+                                   class="form-control text-center"
+                                   value="{{ cam.delay_ms }}"
+                                   min="0"
+                                   step="100">
+                        </td>
+                        <td>
+                            <select name="cam_{{ cam.index }}_event_priority" class="form-select">
+                                <option value="all" {% if cam.event_priority == 'all' %}selected{% endif %}>
+                                    Все взвешивания
+                                </option>
+                                <option value="weighing" {% if cam.event_priority == 'weighing' %}selected{% endif %}>
+                                    Только взвешивания
+                                </option>
+                                <option value="audit" {% if cam.event_priority == 'audit' %}selected{% endif %}>
+                                    Только аудит
+                                </option>
+                                <option value="none" {% if cam.event_priority == 'none' %}selected{% endif %}>
+                                    Не делать фото автоматически
+                                </option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-2"></i>Сохранить настройки
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="bi bi-x-circle me-2"></i>Отмена
+            </a>
+        </div>
+    </form>
+
+    <!-- Подсказки по RTSP URL -->
+    <div class="card mt-4">
+        <div class="card-header">Примеры RTSP URL для популярных камер</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>Hikvision:</h6>
+                    <code>rtsp://admin:password@192.168.1.100:554/Streaming/Channels/101</code>
+                </div>
+                <div class="col-md-4">
+                    <h6>Dahua:</h6>
+                    <code>rtsp://admin:password@192.168.1.100:554/cam/realmonitor?channel=1&subtype=0</code>
+                </div>
+                <div class="col-md-4">
+                    <h6>Generic:</h6>
+                    <code>rtsp://192.168.1.100:554/stream1</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Улучшение внешнего вида таблицы */
+.table th {
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.table input.form-control,
+.table select.form-select {
+    font-size: 0.9rem;
+    padding: 0.3rem 0.5rem;
+}
+
+.form-check-input {
+    margin: 0;
+}
+
+/* Увеличение чекбокса */
+.form-check-input {
+    width: 20px;
+    height: 20px;
+}
+
+/* Стили для строк таблицы */
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Стили для кода с примерами */
+code {
+    font-size: 0.8rem;
+    background-color: #f8f9fa;
+    padding: 2px 5px;
+    border-radius: 3px;
+    display: block;
+    margin-top: 5px;
+    word-break: break-all;
+}
+</style>
+{% endblock %}

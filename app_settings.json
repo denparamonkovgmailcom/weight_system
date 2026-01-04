@@ -1,0 +1,118 @@
+{
+  "_comment": "Файл настроек приложения 'Весовая система'. Все параметры можно изменять через интерфейс администратора.",
+  "application": {
+    "_comment": "Основные настройки приложения",
+    "company_name": {
+      "value": "ООО НАИС-ИНТЕХ"
+    },
+    "language": {
+      "value": "ru",
+      "description": "Язык интерфейса (ru/en)",
+      "options": [
+        "ru",
+        "en"
+      ]
+    },
+    "decimal_places": {
+      "value": 2
+    },
+    "enable_notifications": {
+      "value": true,
+      "description": "Включить системные уведомления"
+    },
+    "auto_backup": {
+      "value": false,
+      "description": "Автоматическое резервное копирование базы данных"
+    }
+  },
+  "pdf_export": {
+    "_comment": "Настройки генерации PDF-отчетов",
+    "default_template": {
+      "value": "standard",
+      "description": "Шаблон по умолчанию"
+    },
+    "page_size": {
+      "value": "A4",
+      "description": "Формат страницы",
+      "options": [
+        "A4",
+        "A5",
+        "Letter"
+      ]
+    },
+    "orientation": {
+      "value": "portrait",
+      "description": "Ориентация страницы",
+      "options": [
+        "portrait",
+        "landscape"
+      ]
+    },
+    "margin_top": {
+      "value": "10mm",
+      "description": "Верхний отступ"
+    },
+    "margin_bottom": {
+      "value": "10mm",
+      "description": "Нижний отступ"
+    }
+  },
+  "ui_settings": {
+    "_comment": "Настройки пользовательского интерфейса",
+    "theme": {
+      "value": "light",
+      "description": "Цветовая тема интерфейса",
+      "options": [
+        "light",
+        "dark",
+        "system"
+      ]
+    },
+    "table_rows_per_page": {
+      "value": 25,
+      "description": "Количество строк в таблицах",
+      "min": 5,
+      "max": 100
+    },
+    "enable_animations": {
+      "value": true,
+      "description": "Включить анимации элементов"
+    }
+  },
+  "security": {
+    "_comment": "Настройки безопасности",
+    "password_min_length": {
+      "value": 8,
+      "description": "Минимальная длина пароля",
+      "min": 6,
+      "max": 32
+    },
+    "login_attempts": {
+      "value": 5,
+      "description": "Количество попыток входа перед блокировкой",
+      "min": 3,
+      "max": 10
+    },
+    "session_timeout": {
+      "value": 30,
+      "description": "Время неактивности до выхода (в минутах)",
+      "min": 5,
+      "max": 1440
+    }
+  },
+  "system": {
+    "_comment": "Системная информация (не редактируется вручную)",
+    "version": {
+      "value": "1.0.0",
+      "description": "Версия приложения"
+    },
+    "last_updated": {
+      "value": "2023-11-15T14:30:00Z",
+      "description": "Дата последнего обновления настроек"
+    },
+    "config_schema": {
+      "value": "2.1",
+      "description": "Версия схемы конфигурации"
+    }
+  }
+}

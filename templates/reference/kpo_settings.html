@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки KPO контроллера - Весовая система{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Настройки контроллера периферийных операций (KPO)</h2>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5>Параметры подключения</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('kpo_settings') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.enabled.label(class="form-label") }}
+                        {{ form.enabled(class="form-check-input") }}
+                        <small class="form-text text-muted">Включить автоматическое управление KPO контроллером</small>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.com_port.label(class="form-label") }}
+                        {{ form.com_port(class="form-select") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.baud_rate.label(class="form-label") }}
+                        {{ form.baud_rate(class="form-select") }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Логика срабатывания контроллера</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.trigger_on_platform_entry.label(class="form-label") }}
+                        {{ form.trigger_on_platform_entry(class="form-check-input") }}
+                        <small class="form-text text-muted">Автоматически срабатывать при заезде на весовую платформу</small>
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.trigger_on_weight_save.label(class="form-label") }}
+                        {{ form.trigger_on_weight_save(class="form-check-input") }}
+                        <small class="form-text text-muted">Автоматически срабатывать при сохранении взвешивания</small>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.trigger_on_brutto.label(class="form-label") }}
+                        {{ form.trigger_on_brutto(class="form-check-input") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.trigger_on_tara.label(class="form-label") }}
+                        {{ form.trigger_on_tara(class="form-check-input") }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Действия контроллера</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.action_relay_on_entry.label(class="form-label") }}
+                        {{ form.action_relay_on_entry(class="form-control") }}
+                        <small class="form-text text-muted">Номера реле через запятую (например: 1,2,3)</small>
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.action_relay_on_save.label(class="form-label") }}
+                        {{ form.action_relay_on_save(class="form-control") }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.action_relay_on_brutto.label(class="form-label") }}
+                        {{ form.action_relay_on_brutto(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.action_relay_on_tara.label(class="form-label") }}
+                        {{ form.action_relay_on_tara(class="form-control") }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Датчики позиционирования</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.sensor_for_entry_detection.label(class="form-label") }}
+                        {{ form.sensor_for_entry_detection(class="form-select") }}
+                        <small class="form-text text-muted">Датчик для определения заезда на платформу</small>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Светофор</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        {{ form.traffic_light_red_relay.label(class="form-label") }}
+                        {{ form.traffic_light_red_relay(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.traffic_light_yellow_relay.label(class="form-label") }}
+                        {{ form.traffic_light_yellow_relay(class="form-control") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.traffic_light_green_relay.label(class="form-label") }}
+                        {{ form.traffic_light_green_relay(class="form-control") }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Шлагбаум</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.barrier_open_relay.label(class="form-label") }}
+                        {{ form.barrier_open_relay(class="form-control") }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.barrier_close_relay.label(class="form-label") }}
+                        {{ form.barrier_close_relay(class="form-control") }}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Задержки</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.relay_delay_after_entry.label(class="form-label") }}
+                        {{ form.relay_delay_after_entry(class="form-control") }}
+                        <small class="form-text text-muted">Задержка в секундах перед действием после заезда</small>
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.relay_delay_after_save.label(class="form-label") }}
+                        {{ form.relay_delay_after_save(class="form-control") }}
+                        <small class="form-text text-muted">Задержка в секундах перед действием после сохранения</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>Примечание:</strong> Контроллер KPO управляет периферийными устройствами автоматически на основе настроенной логики. 
+                    Убедитесь, что COM-порт настроен правильно и контроллер подключен.
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
